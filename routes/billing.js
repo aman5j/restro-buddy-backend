@@ -69,25 +69,74 @@ router.post('/display_all_bills_by_billdate',function(req,res,next){
     }
 })
 
-router.post('/fetch_totalsale_month',function(req,res,next){
-    try{
-        pool.query('select month(billdate) as month, sum(totalamount) as totalbill from billing group by month(billdate) order by billdate',function(error,result){
-            if(error)
-            {
-                console.log("Database Error",error)
-                res.status(200).json({status:false,message:'Database Error'})
+// router.post('/fetch_totalsale_month',function(req,res,next){
+//     try{
+//         pool.query('select month(billdate) as month, sum(totalamount) as totalbill from billing group by month(billdate) order by billdate',function(error,result){
+//             if(error)
+//             {
+//                 console.log("Database Error",error)
+//                 res.status(200).json({status:false,message:'Database Error'})
+//             }
+//             else 
+//             {   
+//                 console.log("Today Total",result)
+//                 res.status(200).json({status:true,data:result,message:'Success'})
+//             }
+//         })
+//     }
+//     catch(e)
+//     {
+//         console.log("Error",e)
+//         res.status(200).json({status:false,message:'Error'})
+//     }
+// })
+
+router.post('/fetch_totalsale_month', function(req, res, next) {
+
+    try {
+
+        const q = `
+            SELECT 
+                MONTH(billdate) AS month,
+                SUM(totalamount) AS totalbill
+            FROM billing
+            GROUP BY MONTH(billdate)
+            ORDER BY MONTH(billdate)
+        `;
+
+        pool.query(q, function(error, result) {
+
+            if(error) {
+
+                console.log("Database Error:", error);
+
+                return res.status(500).json({
+                    status:false,
+                    data:[],
+                    message:error.message
+                });
             }
-            else 
-            {   
-                console.log("Today Total",result)
-                res.status(200).json({status:true,data:result,message:'Success'})
-            }
-        })
+
+            console.log("Month Sales:", result);
+
+            return res.status(200).json({
+                status:true,
+                data:result,
+                message:'Success'
+            });
+
+        });
+
     }
-    catch(e)
-    {
-        console.log("Error",e)
-        res.status(200).json({status:false,message:'Error'})
+    catch(e) {
+
+        console.log("Error:", e);
+
+        return res.status(500).json({
+            status:false,
+            data:[],
+            message:e.message
+        });
     }
 })
 
